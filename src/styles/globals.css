@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@plugin "../../hero.mjs";
+@source "../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
+
+:root {
+  --secondary: #120720;
+  --primary-light: #f8f8f8;
+  --primary-purple-start: #8725ff;
+  --primary-purple-end: #640cd0;
+  --primary-grey: #4f4759;
+  --primary-faded:#E6DAF4;
+  --background: var(--primary-light);
+  --foreground: var(--secondary);
+  --primary-purple-gradient: linear-gradient(180deg,var(--primary-purple-start) 0%,var(--primary-purple-end) 100%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-secondary: var(--secondary);
+  --color-faded: var(--primary-faded);
+  --color-primary-light: var(--primary-light);
+  --color-primary-purple-start: var(--primary-purple-start);
+  --color-primary-purple-end: var(--primary-purple-end);
+  --color-primary-grey: var(--primary-grey);
+  --font-sans: var(--font-rethink-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: var(--primary-light);
+    --foreground: var(--secondary);
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-rethink-sans), Arial, Helvetica, sans-serif;
+  background: linear-gradient(180deg, #ECDCFF -5.75%, #ECECEC 31.05%);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.text-gradient {
+  background: var(--primary-purple-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.dark-gradient {
+  background: linear-gradient(107.69deg, #7125FF 37.91%, #7320E8 48.83%, #640CD0 62.98%);
+}
+
+@media screen and (max-width: 1479.98px) {
+  .container {
+    max-width: 100%;
+    padding-left: 3%;
+    padding-right: 3%;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(135, 37, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(135, 37, 255, 0.6);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--primary-purple-start) 0%,
+    var(--primary-purple-end) 25%,
+    #a855f7 50%,
+    var(--primary-purple-end) 75%,
+    var(--primary-purple-start) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
