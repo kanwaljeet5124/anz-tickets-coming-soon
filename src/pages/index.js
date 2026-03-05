@@ -1,20 +1,44 @@
-import { Button, Input } from "@heroui/react";
-import { Ticket, Sparkles, Bell, Music, PartyPopper, Calendar, MapPin, Star } from "lucide-react";
+import { Ticket, Sparkles, Music, PartyPopper, Calendar, MapPin, Star } from "lucide-react";
 import Head from "next/head";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
-export default function ComingSoon() {
-  const [email, setEmail] = useState("");
-  const [isSubscribed, setIsSubscribed] = useState(false);
+const LAUNCH_DATE = new Date("2026-03-10T10:00:00");
 
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (email) {
-      setIsSubscribed(true);
-      setEmail("");
-    }
-  };
+function useCountdown(targetDate) {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const now = new Date();
+      const difference = targetDate.getTime() - now.getTime();
+
+      if (difference <= 0) {
+        return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+      }
+
+      return {
+        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((difference / (1000 * 60)) % 60),
+        seconds: Math.floor((difference / 1000) % 60),
+      };
+    };
+
+    setTimeLeft(calculateTimeLeft());
+
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  return timeLeft;
+}
+
+export default function ComingSoon() {
+  const timeLeft = useCountdown(LAUNCH_DATE);
 
   const features = [
     { icon: <Ticket size={24} />, title: "Easy Booking", desc: "Book tickets in seconds" },
@@ -35,17 +59,6 @@ export default function ComingSoon() {
         <header className="container px-3 sm:px-4 py-4 sm:py-6">
           <div className="flex items-center justify-between">
             <img src="/images/Logo.png" height={50} width={93} alt="ANZ Tickets" className="w-fit max-w-20 sm:max-w-24 object-contain" />
-            <div className="flex items-center gap-2">
-              <span className="text-xs sm:text-sm font-medium text-primary-grey">Follow us</span>
-              <div className="flex gap-2">
-                <div className="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center cursor-pointer hover:bg-secondary/20 transition-colors">
-                  <Music size={14} className="text-secondary" />
-                </div>
-                <div className="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center cursor-pointer hover:bg-secondary/20 transition-colors">
-                  <PartyPopper size={14} className="text-secondary" />
-                </div>
-              </div>
-            </div>
           </div>
         </header>
 
@@ -113,49 +126,6 @@ export default function ComingSoon() {
               magical theatre nights — your next adventure is just a click away.
             </p>
 
-            {/* Email Subscription */}
-            <motion.div
-              className="max-w-md mx-auto"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              {!isSubscribed ? (
-                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3">
-                  <Input
-                    type="email"
-                    placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    classNames={{
-                      input: "text-secondary",
-                      inputWrapper: "bg-white border-2 border-faded hover:border-primary-purple-start focus-within:border-primary-purple-start shadow-sm",
-                    }}
-                    startContent={<Bell size={18} className="text-primary-grey" />}
-                    required
-                  />
-                  <Button
-                    type="submit"
-                    color="primary"
-                    className="font-semibold text-white px-6 shrink-0 animate-pulse-glow"
-                  >
-                    Notify Me
-                  </Button>
-                </form>
-              ) : (
-                <motion.div
-                  className="bg-green-50 border-2 border-green-200 rounded-xl p-4 flex items-center justify-center gap-2"
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                >
-                  <Sparkles size={20} className="text-green-600" />
-                  <p className="text-green-700 font-semibold">You're on the list! We'll notify you when we launch.</p>
-                </motion.div>
-              )}
-              <p className="text-xs sm:text-sm text-primary-grey mt-3">
-                Be the first to know when we go live. No spam, we promise!
-              </p>
-            </motion.div>
           </motion.div>
 
           {/* Features Preview */}
@@ -183,19 +153,20 @@ export default function ComingSoon() {
             ))}
           </motion.div>
 
-          {/* Countdown hint */}
+          {/* Countdown */}
           <motion.div
             className="mt-12 sm:mt-16 text-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1 }}
           >
-            <p className="text-sm sm:text-base text-primary-grey mb-2">Launching in</p>
+            <p className="text-sm sm:text-base text-primary-grey mb-2">Launching on March 10th at 10 AM</p>
             <div className="flex items-center justify-center gap-2 sm:gap-4">
               {[
-                { value: "14", label: "Days" },
-                { value: "08", label: "Hours" },
-                { value: "32", label: "Mins" },
+                { value: String(timeLeft.days).padStart(2, "0"), label: "Days" },
+                { value: String(timeLeft.hours).padStart(2, "0"), label: "Hours" },
+                { value: String(timeLeft.minutes).padStart(2, "0"), label: "Mins" },
+                { value: String(timeLeft.seconds).padStart(2, "0"), label: "Secs" },
               ].map((item, index) => (
                 <div key={index} className="flex flex-col items-center">
                   <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl bg-secondary flex items-center justify-center">
